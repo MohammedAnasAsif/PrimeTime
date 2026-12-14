@@ -23,3 +23,14 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true; cat /tmp/primetime.log' EXIT
           node tests/smoke.mjs
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --no-audit --no-fund @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Desktop and mobile browser tests
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/primetime-browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/primetime-browser.log' EXIT
+          node tests/smoke.mjs
+          npx playwright test tests/browser.spec.ts --workers=1

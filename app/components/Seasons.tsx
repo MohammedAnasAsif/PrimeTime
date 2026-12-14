@@ -1,0 +1,10 @@
+'use client';
+import {useEffect,useState} from 'react';
+type Season={season_number:number;name:string};
+type Episode={id:number;episode_number:number;name:string;overview:string;runtime:number|null};
+export default function Seasons({id}:{id:number}){
+const [seasons,S]=useState<Season[]>([]),[season,N]=useState<number|null>(null),[episodes,E]=useState<Episode[]>([]),[status,T]=useState('');
+useEffect(()=>{const c=new AbortController();S([]);N(null);E([]);T('Loading seasons…');fetch('/api/tv?id='+id,{signal:c.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(c.signal.aborted)return;const rows:Season[]=Array.isArray(d.seasons)?d.seasons:[];S(rows);N((rows.find(s=>s.season_number>0)||rows[0])?.season_number??null);T(rows.length?'':'No seasons available')}).catch(()=>{if(!c.signal.aborted)T('Season metadata unavailable')});return()=>c.abort()},[id]);
+useEffect(()=>{if(season===null)return;const c=new AbortController();E([]);T('Loading episodes…');fetch('/api/tv?id='+id+'&season='+season,{signal:c.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(c.signal.aborted)return;E(Array.isArray(d.episodes)?d.episodes:[]);T('')}).catch(()=>{if(!c.signal.aborted)T('Episode metadata unavailable')});return()=>c.abort()},[id,season]);
+return <section className="collection"><div className="heading"><h2>Episodes</h2>{seasons.length>0&&<select aria-label="Season" value={season??''} onChange={e=>N(Number(e.target.value))}>{seasons.map(s=><option key={s.season_number} value={s.season_number}>{s.name}</option>)}</select>}</div><p role="status">{status}</p>{episodes.map(e=><article key={e.id} style={{borderBottom:'1px solid #ffffff20',padding:'18px 0'}}><small>EPISODE {e.episode_number}{e.runtime?' · '+e.runtime+' MIN':''}</small><h3>{e.name}</h3><p>{e.overview}</p></article>)}<p>Episode metadata only. Playback requires an authorized source.</p></section>
+}

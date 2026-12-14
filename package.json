@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:browser": "playwright test tests/browser.spec.ts --workers=1",
+    "test:smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",
@@ -17,6 +19,7 @@
     "typescript": "^5.9.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "@playwright/test": "1.56.1"
   }
 }
